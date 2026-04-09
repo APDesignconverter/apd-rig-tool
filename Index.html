@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relative Importance Grid — APD v1.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a18;
+    --paper: #f5f2eb;
+    --cream: #ede9df;
+    --sage: #4a5c4e;
+    --sage-light: #7a9180;
+    --sage-pale: #e8ede9;
+    --gold: #b8962e;
+    --gold-pale: #fdf6e3;
+    --red: #8b2e2e;
+    --red-pale: #f5e8e8;
+    --border: #c8c4ba;
+    --muted: #7a776e;
+    --white: #fdfcf8;
+    --green: #2e6b3e;
+    --green-pale: #e8f5ec;
+  }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    border-bottom: 3px solid var(--gold);
+  }
+
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: 0.03em;
+  }
+
+  header .sub {
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* SETUP SCREEN */
+  .setup-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .setup-card h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+  }
+
+  .setup-card .desc {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .field-group {
+    margin-bottom: 1.25rem;
+  }
+
+  .field-group label {
+    display: block;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .field-group input, .field-group textarea {
+    width: 100%;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    padding: 0.7rem 0.9rem;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field-group input:focus, .field-group textarea:focus {
+    border-color: var(--sage);
+  }
+
+  .items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .item-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .item-row input {
+    flex: 1;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    padding: 0.6rem 0.9rem;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    outline: none;
+  }
+
+  .item-row input:focus { border-color: var(--sage); }
+
+  .item-num {
+    font-size: 0.65rem;
+    color: var(--muted);
+    min-width: 20px;
+    text-align: right;
+  }
+
+  .item-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--border);
+    font-size: 0.9rem;
+    padding: 0 4px;
+    transition: color 0.15s;
+  }
+
+  .item-del:hover { color: var(--red); }
+
+  .add-item-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sage);
+    background: none;
+    border: 1px dashed var(--sage);
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .add-item-btn:hover { background: var(--sage-pale); }
+
+  .btn-primary {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.85rem 2rem;
+    background: var(--sage);
+    color: var(--white);
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 0.5rem;
+  }
+
+  .btn-primary:hover { background: var(--ink); }
+  .btn-primary:disabled { background: var(--border); cursor: not-allowed; }
+
+  .btn-secondary {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.7rem 1.5rem;
+    background: none;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* PARTICIPANT SCREEN */
+  .participant-header {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .participant-header .criterion-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .participant-header .criterion-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  .participant-header .participant-id {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sage);
+    border: 1px solid var(--sage);
+    padding: 0.25rem 0.75rem;
+  }
+
+  .rig-instruction {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+    background: var(--gold-pale);
+    border-left: 3px solid var(--gold);
+  }
+
+  /* RIG TABLE */
+  .rig-wrapper {
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+  }
+
+  .rig-table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 500px;
+  }
+
+  .rig-table th, .rig-table td {
+    border: 1px solid var(--border);
+    text-align: center;
+    font-size: 0.72rem;
+    padding: 0;
+  }
+
+  .rig-table .row-label {
+    text-align: left;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.75rem;
+    background: var(--paper);
+    min-width: 160px;
+    font-weight: 500;
+  }
+
+  .rig-table .col-header {
+    padding: 0.6rem 0.4rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    min-width: 60px;
+  }
+
+  .rig-table .corner {
+    background: var(--ink);
+  }
+
+  .rig-table .score-cell {
+    background: var(--white);
+    padding: 0;
+  }
+
+  .rig-table .diagonal {
+    background: var(--cream);
+  }
+
+  .rig-table .score-cell button {
+    width: 100%;
+    height: 100%;
+    min-height: 44px;
+    min-width: 44px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+
+  .rig-table .score-cell button:hover {
+    background: var(--sage-pale);
+    color: var(--sage);
+  }
+
+  .rig-table .score-cell button.selected-1 {
+    background: var(--sage);
+    color: var(--white);
+    font-weight: 500;
+  }
+
+  .rig-table .score-cell button.selected-0 {
+    background: var(--red-pale);
+    color: var(--red);
+  }
+
+  .rig-table .total-cell {
+    background: var(--gold-pale);
+    padding: 0.5rem 0.4rem;
+    font-weight: 500;
+    font-size: 0.8rem;
+    color: var(--gold);
+  }
+
+  .rig-table .total-header {
+    background: var(--gold);
+    color: var(--white);
+    padding: 0.6rem 0.4rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+  }
+
+  .rig-legend {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    margin-bottom: 1.5rem;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--sage);
+    transition: width 0.3s;
+  }
+
+  .progress-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.4rem;
+  }
+
+  /* FACILITATOR SCREEN */
+  .facilitator-panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--green);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .facilitator-panel h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+    color: var(--green);
+  }
+
+  .participants-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .participant-card {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    font-size: 0.68rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--paper);
+  }
+
+  .participant-card.complete {
+    border-color: var(--green);
+    background: var(--green-pale);
+    color: var(--green);
+  }
+
+  .participant-card.active {
+    border-color: var(--gold);
+    background: var(--gold-pale);
+    color: var(--gold);
+  }
+
+  .p-status {
+    font-size: 0.6rem;
+  }
+
+  /* RESULTS */
+  .results-section {
+    margin-top: 1.5rem;
+  }
+
+  .results-section h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .rank-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+
+  .rank-item:first-child {
+    border-left: 4px solid var(--gold);
+    background: var(--gold-pale);
+  }
+
+  .rank-item:nth-child(2) {
+    border-left: 4px solid var(--sage);
+    background: var(--sage-pale);
+  }
+
+  .rank-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 300;
+    color: var(--muted);
+    min-width: 28px;
+  }
+
+  .rank-item:first-child .rank-num { color: var(--gold); }
+  .rank-item:nth-child(2) .rank-num { color: var(--sage); }
+
+  .rank-name {
+    flex: 1;
+    font-size: 0.82rem;
+  }
+
+  .rank-score {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .rank-score .total {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--ink);
+    display: block;
+  }
+
+  .rank-score .breakdown {
+    font-size: 0.62rem;
+    color: var(--muted);
+  }
+
+  /* DIVERGENCE */
+  .divergence-section {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: var(--red-pale);
+    border-left: 3px solid var(--red);
+    font-size: 0.75rem;
+    line-height: 1.7;
+  }
+
+  .divergence-section h4 {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.5rem;
+  }
+
+  /* COPY OUTPUT */
+  .copy-output {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 1rem 1.25rem;
+    font-size: 0.72rem;
+    line-height: 1.8;
+    margin-top: 1rem;
+    white-space: pre-wrap;
+    font-family: 'DM Mono', monospace;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .copy-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.6rem 1.25rem;
+    background: var(--gold);
+    color: var(--white);
+    border: none;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    transition: background 0.2s;
+  }
+
+  .copy-btn:hover { background: var(--ink); }
+
+  /* URL SHARE */
+  .url-share {
+    background: var(--sage-pale);
+    border: 1px solid var(--sage);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.75rem;
+  }
+
+  .url-share .label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 0.5rem;
+  }
+
+  .url-display {
+    font-size: 0.72rem;
+    color: var(--ink);
+    word-break: break-all;
+    background: var(--white);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+  }
+
+  .mode-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .mode-tab {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.6rem 1.25rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.15s;
+  }
+
+  .mode-tab.active {
+    color: var(--sage);
+    border-bottom-color: var(--sage);
+  }
+
+  .error-msg {
+    font-size: 0.72rem;
+    color: var(--red);
+    margin-top: 0.4rem;
+  }
+
+  .section-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.5rem 0;
+  }
+
+  footer {
+    text-align: center;
+    padding: 1rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 600px) {
+    .container { padding: 1rem; }
+    header { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Relative Importance Grid</h1>
+  <span class="sub">APD v1.0 — Virtual Tool</span>
+</header>
+
+<div class="container">
+
+  <!-- MODE TABS -->
+  <div class="mode-tabs" id="modeTabs">
+    <button class="mode-tab active" onclick="showTab('setup')">Facilitator Setup</button>
+    <button class="mode-tab" onclick="showTab('participant')">Participant</button>
+    <button class="mode-tab" onclick="showTab('results')">Results</button>
+  </div>
+
+  <!-- SETUP SCREEN -->
+  <div class="screen active" id="screen-setup">
+    <div class="setup-card">
+      <h2>Session Setup</h2>
+      <p class="desc">Enter the criterion and items to compare. Then share the Participant link with your group. When all participants have completed their RIG, view the aggregated results in the Results tab.</p>
+
+      <div class="field-group">
+        <label>Session name (optional)</label>
+        <input type="text" id="session-name" placeholder="e.g. Strategic Options — Q3 Workshop" />
+      </div>
+
+      <div class="field-group">
+        <label>Criterion — the single question participants are comparing against</label>
+        <input type="text" id="criterion" placeholder="e.g. Which option will have the greatest impact on staff retention?" />
+        <div class="error-msg" id="criterion-error"></div>
+      </div>
+
+      <div class="field-group">
+        <label>Items to compare</label>
+        <div class="items-list" id="items-list"></div>
+        <button class="add-item-btn" onclick="addItem()">+ Add item</button>
+        <div class="error-msg" id="items-error"></div>
+      </div>
+
+      <button class="btn-primary" onclick="generateSession()">Generate Session</button>
+    </div>
+
+    <div class="setup-card" id="session-links" style="display:none;">
+      <h2>Session Ready</h2>
+      <div class="url-share">
+        <div class="label">Participant link — share this with your group</div>
+        <div class="url-display" id="participant-url" onclick="copyUrl('participant-url')">—</div>
+        <button class="copy-btn" onclick="copyUrl('participant-url')">Copy participant link</button>
+      </div>
+      <div class="url-share" style="background:var(--green-pale);border-color:var(--green);">
+        <div class="label" style="color:var(--green);">Results link — bookmark this to view aggregated results</div>
+        <div class="url-display" id="results-url" onclick="copyUrl('results-url')">—</div>
+        <button class="copy-btn" style="background:var(--green);" onclick="copyUrl('results-url')">Copy results link</button>
+      </div>
+      <p style="font-size:0.72rem;color:var(--muted);line-height:1.7;margin-top:0.75rem;">Participants open the participant link, complete their RIG independently, and submit. You can view live results at any time using the results link.</p>
+    </div>
+  </div>
+
+  <!-- PARTICIPANT SCREEN -->
+  <div class="screen" id="screen-participant">
+    <div class="participant-header">
+      <div>
+        <div class="criterion-label">You are comparing items by:</div>
+        <div class="criterion-text" id="p-criterion">—</div>
+      </div>
+      <div class="participant-id" id="p-id">Participant</div>
+    </div>
+
+    <div class="rig-instruction">
+      For each pair of items, click the one that is <strong>more important</strong> according to the criterion above. Work through every comparison. Your score is calculated automatically. When done, click <strong>Submit</strong>.
+    </div>
+
+    <div class="rig-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--sage);"></div> Selected as more important</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red-pale);border:1px solid var(--red);"></div> Not selected</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--cream);"></div> Same item (skip)</div>
+    </div>
+
+    <div class="progress-label" id="progress-label">0 of 0 comparisons made</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="rig-wrapper">
+      <table class="rig-table" id="rig-table"></table>
+    </div>
+
+    <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
+      <button class="btn-primary" id="submit-btn" onclick="submitRIG()" disabled>Submit my RIG</button>
+      <span style="font-size:0.7rem;color:var(--muted);" id="submit-hint">Complete all comparisons to submit</span>
+    </div>
+
+    <div id="submitted-msg" style="display:none;margin-top:1.5rem;padding:1rem;background:var(--green-pale);border-left:3px solid var(--green);font-size:0.8rem;color:var(--green);">
+      ✓ Your responses have been submitted. You can close this window.
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div class="screen" id="screen-results">
+    <div class="facilitator-panel">
+      <h2>Session Results</h2>
+      <div id="results-session-name" style="font-size:0.75rem;color:var(--muted);margin-bottom:0.75rem;"></div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.5rem;">Criterion:</div>
+      <div id="results-criterion" style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;margin-bottom:1.25rem;"></div>
+
+      <div style="font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem;">Participant status</div>
+      <div class="participants-grid" id="participants-grid"></div>
+
+      <button class="btn-secondary" onclick="refreshResults()" style="margin-bottom:1rem;">↻ Refresh results</button>
+      <button class="btn-primary" id="show-results-btn" onclick="showAggregated()" style="display:none;">Show aggregated ranking</button>
+    </div>
+
+    <div class="results-section" id="aggregated-results" style="display:none;">
+      <h3>Group Ranking</h3>
+      <div class="ranking-list" id="ranking-list"></div>
+
+      <div class="divergence-section" id="divergence-section" style="display:none;">
+        <h4>Notable divergence</h4>
+        <div id="divergence-content"></div>
+      </div>
+
+      <hr class="section-divider">
+      <h3>Individual Scores</h3>
+      <div id="individual-scores"></div>
+
+      <hr class="section-divider">
+      <h3>Copy to Miro</h3>
+      <p style="font-size:0.72rem;color:var(--muted);margin-bottom:0.5rem;">Copy the text below and paste it into a Miro text box or sticky note.</p>
+      <div class="copy-output" id="copy-output"></div>
+      <button class="copy-btn" onclick="copyOutput()">Copy to clipboard</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Relative Importance Grid · APD v1.0 · Built on Tony Mann's <em>Facilitation — Develop Your Expertise</em> (APMG, 2025)
+</footer>
+
+<script>
+  // ============================================================
+  // STATE
+  // ============================================================
+  let sessionData = null;
+  let participantId = null;
+  let rigSelections = {};
+
+  // ============================================================
+  // STORAGE HELPERS (localStorage for session persistence)
+  // ============================================================
+  function saveSession(data) {
+    localStorage.setItem('rig_session_' + data.id, JSON.stringify(data));
+  }
+
+  function loadSession(id) {
+    const raw = localStorage.getItem('rig_session_' + id);
+    return raw ? JSON.parse(raw) : null;
+  }
+
+  function saveResponse(sessionId, participantId, scores) {
+    const key = 'rig_response_' + sessionId + '_' + participantId;
+    localStorage.setItem(key, JSON.stringify({ participantId, scores, submittedAt: new Date().toISOString() }));
+    // Also update session responses list
+    const session = loadSession(sessionId);
+    if (session) {
+      if (!session.responses) session.responses = {};
+      session.responses[participantId] = { participantId, scores, submittedAt: new Date().toISOString() };
+      saveSession(session);
+    }
+  }
+
+  function loadResponses(sessionId) {
+    const session = loadSession(sessionId);
+    return session && session.responses ? session.responses : {};
+  }
+
+  // ============================================================
+  // URL PARAM HELPERS
+  // ============================================================
+  function getParams() {
+    const params = new URLSearchParams(window.location.search);
+    return {
+      mode: params.get('mode'),
+      session: params.get('session'),
+      participant: params.get('participant')
+    };
+  }
+
+  function buildUrl(params) {
+    const base = window.location.href.split('?')[0];
+    const p = new URLSearchParams(params);
+    return base + '?' + p.toString();
+  }
+
+  // ============================================================
+  // TAB MANAGEMENT
+  // ============================================================
+  function showTab(tab) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('screen-' + tab).classList.add('active');
+    const tabs = document.querySelectorAll('.mode-tab');
+    const tabIndex = { setup: 0, participant: 1, results: 2 };
+    tabs[tabIndex[tab]].classList.add('active');
+  }
+
+  // ============================================================
+  // SETUP — ITEMS
+  // ============================================================
+  let itemCount = 0;
+
+  function addItem(value) {
+    itemCount++;
+    const list = document.getElementById('items-list');
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.id = 'item-row-' + itemCount;
+    const num = itemCount;
+    row.innerHTML = `
+      <span class="item-num">${num}</span>
+      <input type="text" id="item-${num}" placeholder="Item ${num}" value="${value || ''}" />
+      <button class="item-del" onclick="removeItem('item-row-${num}')" title="Remove">✕</button>
+    `;
+    list.appendChild(row);
+  }
+
+  function removeItem(rowId) {
+    const row = document.getElementById(rowId);
+    if (row) row.remove();
+    renumberItems();
+  }
+
+  function renumberItems() {
+    const rows = document.querySelectorAll('.item-row');
+    rows.forEach((row, i) => {
+      const num = row.querySelector('.item-num');
+      if (num) num.textContent = i + 1;
+    });
+  }
+
+  function getItems() {
+    const inputs = document.querySelectorAll('.item-row input');
+    return Array.from(inputs).map(i => i.value.trim()).filter(v => v.length > 0);
+  }
+
+  // ============================================================
+  // GENERATE SESSION
+  // ============================================================
+  function generateSession() {
+    const criterion = document.getElementById('criterion').value.trim();
+    const items = getItems();
+    const sessionName = document.getElementById('session-name').value.trim();
+
+    document.getElementById('criterion-error').textContent = '';
+    document.getElementById('items-error').textContent = '';
+
+    if (!criterion) {
+      document.getElementById('criterion-error').textContent = 'Please enter a criterion before generating the session.';
+      return;
+    }
+    if (items.length < 3) {
+      document.getElementById('items-error').textContent = 'Please enter at least 3 items to compare.';
+      return;
+    }
+
+    const id = 'rig_' + Date.now().toString(36);
+    const data = { id, criterion, items, sessionName, responses: {}, createdAt: new Date().toISOString() };
+    saveSession(data);
+
+    const participantUrl = buildUrl({ mode: 'participant', session: id });
+    const resultsUrl = buildUrl({ mode: 'results', session: id });
+
+    document.getElementById('participant-url').textContent = participantUrl;
+    document.getElementById('results-url').textContent = resultsUrl;
+    document.getElementById('session-links').style.display = 'block';
+
+    sessionData = data;
+  }
+
+  // ============================================================
+  // PARTICIPANT — BUILD RIG
+  // ============================================================
+  function initParticipant(sessionId) {
+    sessionData = loadSession(sessionId);
+    if (!sessionData) {
+      document.getElementById('screen-participant').innerHTML = '<p style="padding:2rem;color:var(--red);">Session not found. Please check the link and try again.</p>';
+      return;
+    }
+
+    // Assign participant ID
+    participantId = 'P' + Math.random().toString(36).substr(2, 4).toUpperCase();
+
+    document.getElementById('p-criterion').textContent = sessionData.criterion;
+    document.getElementById('p-id').textContent = participantId;
+    if (sessionData.sessionName) {
+      document.getElementById('p-id').textContent = sessionData.sessionName + ' · ' + participantId;
+    }
+
+    buildRIGTable();
+    showTab('participant');
+    document.getElementById('modeTabs').style.display = 'none';
+  }
+
+  function buildRIGTable() {
+    const items = sessionData.items;
+    const n = items.length;
+    const table = document.getElementById('rig-table');
+    table.innerHTML = '';
+
+    rigSelections = {};
+    let totalComparisons = 0;
+
+    // Header row
+    const headerRow = document.createElement('tr');
+    const cornerCell = document.createElement('th');
+    cornerCell.className = 'corner';
+    headerRow.appendChild(cornerCell);
+
+    items.forEach((item, j) => {
+      const th = document.createElement('th');
+      th.className = 'col-header';
+      th.textContent = j + 1;
+      th.title = item;
+      headerRow.appendChild(th);
+    });
+
+    const totalTh = document.createElement('th');
+    totalTh.className = 'total-header';
+    totalTh.textContent = 'Score';
+    headerRow.appendChild(totalTh);
+    table.appendChild(headerRow);
+
+    // Data rows
+    items.forEach((rowItem, i) => {
+      const tr = document.createElement('tr');
+
+      const labelCell = document.createElement('td');
+      labelCell.className = 'row-label';
+      labelCell.textContent = (i + 1) + '. ' + rowItem;
+      tr.appendChild(labelCell);
+
+      items.forEach((colItem, j) => {
+        const td = document.createElement('td');
+
+        if (i === j) {
+          td.className = 'diagonal';
+          tr.appendChild(td);
+          return;
+        }
+
+        if (j < i) {
+          // Mirror cell — show result of [j][i] comparison
+          td.className = 'score-cell';
+          td.id = 'mirror-' + i + '-' + j;
+          td.innerHTML = '<span style="font-size:0.7rem;color:var(--border);">—</span>';
+          tr.appendChild(td);
+          return;
+        }
+
+        // Active comparison cell (j > i)
+        totalComparisons++;
+        td.className = 'score-cell';
+        const btn = document.createElement('button');
+        btn.textContent = '?';
+        btn.dataset.row = i;
+        btn.dataset.col = j;
+        btn.onclick = function() { selectItem(i, j, 1); };
+        td.appendChild(btn);
+
+        // Also need the reverse button in mirror cell - handled by mirror update
+        tr.appendChild(td);
+      });
+
+      // Total cell
+      const totalCell = document.createElement('td');
+      totalCell.className = 'total-cell';
+      totalCell.id = 'total-' + i;
+      totalCell.textContent = '0';
+      tr.appendChild(totalCell);
+
+      table.appendChild(tr);
+    });
+
+    updateProgress();
+  }
+
+  function selectItem(row, col, winner) {
+    // winner: 1 = row item wins, 0 = col item wins
+    const key = row + '-' + col;
+    rigSelections[key] = winner;
+
+    // Update button appearance
+    const btn = document.querySelector(`button[data-row="${row}"][data-col="${col}"]`);
+    if (btn) {
+      btn.textContent = winner === 1 ? '✓' : '—';
+      btn.className = winner === 1 ? 'selected-1' : 'selected-0';
+      // Update click to toggle
+      btn.onclick = function() { selectItem(row, col, winner === 1 ? 0 : 1); };
+    }
+
+    // Update mirror cell
+    const mirrorCell = document.getElementById('mirror-' + col + '-' + row);
+    if (mirrorCell) {
+      mirrorCell.innerHTML = winner === 0
+        ? '<span style="font-size:0.8rem;font-weight:500;color:var(--sage);">✓</span>'
+        : '<span style="font-size:0.8rem;color:var(--red);">—</span>';
+    }
+
+    updateTotals();
+    updateProgress();
+  }
+
+  function updateTotals() {
+    const items = sessionData.items;
+    const n = items.length;
+    const scores = new Array(n).fill(0);
+
+    Object.entries(rigSelections).forEach(([key, winner]) => {
+      const [row, col] = key.split('-').map(Number);
+      if (winner === 1) scores[row]++;
+      else scores[col]++;
+    });
+
+    scores.forEach((score, i) => {
+      const cell = document.getElementById('total-' + i);
+      if (cell) cell.textContent = score;
+    });
+  }
+
+  function updateProgress() {
+    const items = sessionData.items;
+    const n = items.length;
+    const totalComparisons = (n * (n - 1)) / 2;
+    const made = Object.keys(rigSelections).length;
+
+    const pct = totalComparisons > 0 ? (made / totalComparisons) * 100 : 0;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-label').textContent = made + ' of ' + totalComparisons + ' comparisons made';
+
+    const submitBtn = document.getElementById('submit-btn');
+    const hint = document.getElementById('submit-hint');
+    if (made === totalComparisons) {
+      submitBtn.disabled = false;
+      hint.textContent = 'All comparisons complete — ready to submit';
+      hint.style.color = 'var(--sage)';
+    } else {
+      submitBtn.disabled = true;
+      hint.textContent = (totalComparisons - made) + ' comparisons remaining';
+      hint.style.color = 'var(--muted)';
+    }
+  }
+
+  function submitRIG() {
+    const items = sessionData.items;
+    const n = items.length;
+    const scores = new Array(n).fill(0);
+
+    Object.entries(rigSelections).forEach(([key, winner]) => {
+      const [row, col] = key.split('-').map(Number);
+      if (winner === 1) scores[row]++;
+      else scores[col]++;
+    });
+
+    saveResponse(sessionData.id, participantId, scores);
+
+    document.getElementById('submit-btn').style.display = 'none';
+    document.getElementById('submit-hint').style.display = 'none';
+    document.getElementById('submitted-msg').style.display = 'block';
+
+    // Disable all buttons
+    document.querySelectorAll('.rig-table button').forEach(btn => {
+      btn.disabled = true;
+      btn.style.cursor = 'default';
+    });
+  }
+
+  // ============================================================
+  // RESULTS
+  // ============================================================
+  function initResults(sessionId) {
+    sessionData = loadSession(sessionId);
+    if (!sessionData) {
+      document.getElementById('screen-results').innerHTML = '<p style="padding:2rem;color:var(--red);">Session not found. Please check the link.</p>';
+      return;
+    }
+
+    document.getElementById('results-criterion').textContent = sessionData.criterion;
+    if (sessionData.sessionName) {
+      document.getElementById('results-session-name').textContent = sessionData.sessionName;
+    }
+
+    showTab('results');
+    document.getElementById('modeTabs').style.display = 'none';
+    refreshResults();
+  }
+
+  function refreshResults() {
+    if (!sessionData) return;
+    // Reload from storage
+    sessionData = loadSession(sessionData.id);
+    const responses = sessionData.responses || {};
+    const responseList = Object.values(responses);
+
+    const grid = document.getElementById('participants-grid');
+    grid.innerHTML = '';
+
+    if (responseList.length === 0) {
+      grid.innerHTML = '<p style="font-size:0.75rem;color:var(--muted);">No responses yet. Share the participant link with your group.</p>';
+      document.getElementById('show-results-btn').style.display = 'none';
+      return;
+    }
+
+    responseList.forEach(r => {
+      const card = document.createElement('div');
+      card.className = 'participant-card complete';
+      card.innerHTML = `<span>${r.participantId}</span><span class="p-status">✓</span>`;
+      grid.appendChild(card);
+    });
+
+    document.getElementById('show-results-btn').style.display = 'inline-block';
+    document.getElementById('show-results-btn').textContent = 'Show aggregated ranking (' + responseList.length + ' responses)';
+  }
+
+  function showAggregated() {
+    const responses = Object.values(sessionData.responses || {});
+    if (responses.length === 0) return;
+
+    const items = sessionData.items;
+    const n = items.length;
+
+    // Aggregate scores
+    const totalScores = new Array(n).fill(0);
+    const allScores = responses.map(r => r.scores);
+
+    allScores.forEach(scores => {
+      scores.forEach((s, i) => { totalScores[i] += s; });
+    });
+
+    // Rank items
+    const ranked = items.map((item, i) => ({
+      name: item,
+      total: totalScores[i],
+      individual: allScores.map(s => s[i]),
+      index: i
+    })).sort((a, b) => b.total - a.total);
+
+    // Render ranking
+    const rankList = document.getElementById('ranking-list');
+    rankList.innerHTML = '';
+    ranked.forEach((item, rank) => {
+      const div = document.createElement('div');
+      div.className = 'rank-item';
+      const avg = (item.total / responses.length).toFixed(1);
+      div.innerHTML = `
+        <div class="rank-num">${rank + 1}</div>
+        <div class="rank-name">${item.name}</div>
+        <div class="rank-score">
+          <span class="total">${item.total}</span>
+          <span class="breakdown">total · avg ${avg} · [${item.individual.join(', ')}]</span>
+        </div>
+      `;
+      rankList.appendChild(div);
+    });
+
+    // Check for divergence (items where scores vary widely)
+    const divergent = ranked.filter(item => {
+      if (item.individual.length < 2) return false;
+      const max = Math.max(...item.individual);
+      const min = Math.min(...item.individual);
+      return (max - min) >= Math.ceil(n / 2);
+    });
+
+    const divSection = document.getElementById('divergence-section');
+    if (divergent.length > 0) {
+      divSection.style.display = 'block';
+      document.getElementById('divergence-content').innerHTML =
+        divergent.map(d => `<strong>${d.name}</strong> — scores ranged from ${Math.min(...d.individual)} to ${Math.max(...d.individual)}. This divergence is worth surfacing with the group.`).join('<br>');
+    } else {
+      divSection.style.display = 'none';
+    }
+
+    // Individual scores table
+    const indiv = document.getElementById('individual-scores');
+    indiv.innerHTML = '';
+    const table = document.createElement('table');
+    table.style.cssText = 'width:100%;border-collapse:collapse;font-size:0.72rem;';
+
+    const hRow = document.createElement('tr');
+    hRow.innerHTML = '<th style="background:var(--ink);color:var(--paper);padding:0.5rem 0.75rem;text-align:left;">Item</th>' +
+      responses.map(r => `<th style="background:var(--ink);color:var(--paper);padding:0.5rem 0.75rem;text-align:center;">${r.participantId}</th>`).join('') +
+      '<th style="background:var(--gold);color:var(--white);padding:0.5rem 0.75rem;text-align:center;">Total</th>';
+    table.appendChild(hRow);
+
+    ranked.forEach((item, i) => {
+      const tr = document.createElement('tr');
+      tr.style.background = i % 2 === 0 ? 'var(--white)' : 'var(--paper)';
+      tr.innerHTML = `<td style="padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);">${item.name}</td>` +
+        item.individual.map(s => `<td style="padding:0.5rem 0.75rem;text-align:center;border-bottom:1px solid var(--border);">${s}</td>`).join('') +
+        `<td style="padding:0.5rem 0.75rem;text-align:center;border-bottom:1px solid var(--border);font-weight:500;color:var(--gold);">${item.total}</td>`;
+      table.appendChild(tr);
+    });
+
+    indiv.appendChild(table);
+
+    // Build copy text
+    const lines = [
+      'RELATIVE IMPORTANCE GRID — RESULTS',
+      sessionData.sessionName ? 'Session: ' + sessionData.sessionName : '',
+      'Criterion: ' + sessionData.criterion,
+      'Participants: ' + responses.length,
+      '',
+      'GROUP RANKING',
+      '─────────────────────────────',
+      ...ranked.map((item, i) => `${i + 1}. ${item.name} — ${item.total} points (avg ${(item.total/responses.length).toFixed(1)})`),
+      '',
+      divergent.length > 0 ? 'NOTABLE DIVERGENCE' : '',
+      divergent.length > 0 ? '─────────────────────────────' : '',
+      ...divergent.map(d => `${d.name}: scores ranged ${Math.min(...d.individual)}–${Math.max(...d.individual)}`),
+      divergent.length > 0 ? '' : '',
+      'Generated by APD v1.0 RIG Tool · ' + new Date().toLocaleDateString('en-GB'),
+    ].filter(l => l !== undefined);
+
+    document.getElementById('copy-output').textContent = lines.join('\n');
+    document.getElementById('aggregated-results').style.display = 'block';
+  }
+
+  function copyOutput() {
+    const text = document.getElementById('copy-output').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = '✓ Copied';
+      setTimeout(() => btn.textContent = 'Copy to clipboard', 2000);
+    });
+  }
+
+  function copyUrl(id) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const el = document.getElementById(id);
+      const orig = el.textContent;
+      el.textContent = '✓ Copied!';
+      setTimeout(() => el.textContent = orig, 1500);
+    });
+  }
+
+  // ============================================================
+  // INIT — check URL params on load
+  // ============================================================
+  function init() {
+    const params = getParams();
+
+    if (params.mode === 'participant' && params.session) {
+      initParticipant(params.session);
+    } else if (params.mode === 'results' && params.session) {
+      initResults(params.session);
+    } else {
+      // Default setup view — pre-populate with 4 blank items
+      addItem(); addItem(); addItem(); addItem();
+    }
+  }
+
+  // Default items setup
+  init();
+</script>
+</body>
+</html>
